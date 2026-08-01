@@ -1,0 +1,160 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxAtendimentos = Model.AtendimentosPorMes.Any() ? Model.AtendimentosPorMes.Max(x => x.Valor) : 1;
+    var maxReceita = Model.ReceitaMensal.Any() ? Model.ReceitaMensal.Max(x => x.Valor) : 1;
+    if (maxAtendimentos == 0) maxAtendimentos = 1;
+    if (maxReceita == 0) maxReceita = 1;
+}
+
+<!-- Cards de Indicadores -->
+<div class="stats-grid">
+    <div class="stat-card teal">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">@Model.TotalPacientes</div>
+        <div class="stat-label">Total de Pacientes</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">@Model.ConsultasDoDia</div>
+        <div class="stat-label">Consultas Hoje</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">R$ @Model.ReceitaDoMes.ToString("N0")</div>
+        <div class="stat-label">Receita do Mês</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">@Model.PagamentosPendentes</div>
+        <div class="stat-label">Pagamentos Pendentes</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-icon">✨</div>
+        <div class="stat-value">@Model.PacientesNovos</div>
+        <div class="stat-label">Pacientes Novos</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon">🎂</div>
+        <div class="stat-value">@Model.Aniversariantes.Count</div>
+        <div class="stat-label">Aniversariantes</div>
+    </div>
+</div>
+
+<div class="grid-3">
+    <!-- Coluna Principal -->
+    <div>
+        <!-- Gráficos -->
+        <div class="grid-2" style="margin-bottom:1.5rem">
+            <div class="card">
+                <div class="card-header"><h3>📈 Atendimentos por Mês</h3></div>
+                <div class="card-body">
+                    <div class="chart-bar-container">
+                        @foreach (var item in Model.AtendimentosPorMes)
+                        {
+                            var pct = maxAtendimentos > 0 ? (item.Valor / maxAtendimentos * 100) : 0;
+                            <div class="chart-bar-item">
+                                <span class="chart-bar-label">@item.Label</span>
+                                <div class="chart-bar-track">
+                                    <div class="chart-bar-fill teal" style="width:@(pct)%">@((int)item.Valor)</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>💵 Receita Mensal</h3></div>
+                <div class="card-body">
+                    <div class="chart-bar-container">
+                        @foreach (var item in Model.ReceitaMensal)
+                        {
+                            var pct = maxReceita > 0 ? (item.Valor / maxReceita * 100) : 0;
+                            <div class="chart-bar-item">
+                                <span class="chart-bar-label">@item.Label</span>
+                                <div class="chart-bar-track">
+                                    <div class="chart-bar-fill purple" style="width:@(pct)%">R$ @item.Valor.ToString("N0")</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximas Consultas -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📅 Próximas Consultas</h3>
+                <a href="/Agenda" class="btn btn-sm btn-secondary">Ver Agenda</a>
+            </div>
+            <div class="card-body" style="padding:0">
+                @if (Model.ProximasConsultas.Any())
+                {
+                    <table>
+                        <thead><tr><th>Paciente</th><th>Data/Hora</th><th>Tipo</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.ProximasConsultas)
+                            {
+                                <tr>
+                                    <td><strong>@c.PacienteNome</strong></td>
+                                    <td>@c.DataHora.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge badge-info">@c.Tipo</span></td>
+                                    <td><span class="badge badge-@(c.Status == "Confirmada" ? "success" : "warning")">@c.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state"><div class="icon">📅</div><h3>Nenhuma consulta agendada</h3></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Coluna Lateral -->
+    <div>
+        <!-- Alertas -->
+        <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><h3>🔔 Alertas</h3></div>
+            <div class="card-body">
+                @if (Model.Alertas.Any())
+                {
+                    @foreach (var alerta in Model.Alertas)
+                    {
+                        <div class="alert alert-@alerta.Severidade" style="margin-bottom:0.5rem">
+                            <strong>@alerta.Tipo:</strong> @alerta.Mensagem
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="color:var(--slate-400);font-size:0.875rem">Nenhum alerta no momento ✅</p>
+                }
+            </div>
+        </div>
+
+        <!-- Aniversariantes -->
+        <div class="card">
+            <div class="card-header"><h3>🎂 Aniversariantes</h3></div>
+            <div class="card-body">
+                @if (Model.Aniversariantes.Any())
+                {
+                    @foreach (var a in Model.Aniversariantes)
+                    {
+                        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--slate-100)">
+                            <span style="font-weight:600;font-size:0.875rem">@a.Nome</span>
+                            <span style="font-size:0.8rem;color:var(--slate-500)">@a.DataNascimento?.ToString("dd/MM") (@a.Idade anos)</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="color:var(--slate-400);font-size:0.875rem">Nenhum aniversariante este mês</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

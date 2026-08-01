@@ -1,0 +1,48 @@
+@model ModeloMensagemCreateDto
+@{
+    ViewData["Title"] = "Novo Modelo WhatsApp";
+}
+
+<div class="card" style="max-width:700px">
+    <div class="card-header"><h3>📝 Novo Modelo de Mensagem</h3></div>
+    <div class="card-body">
+        <form method="post">
+            <div class="form-row">
+                <div class="form-group" style="grid-column:span 2">
+                    <label class="form-label">Nome *</label>
+                    <input asp-for="Nome" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo *</label>
+                    <select asp-for="Tipo" class="form-control">
+                        <option value="Confirmacao">Confirmação</option>
+                        <option value="Lembrete">Lembrete</option>
+                        <option value="Cobranca">Cobrança</option>
+                        <option value="Recibo">Recibo</option>
+                        <option value="Aniversario">Aniversário</option>
+                        <option value="Pesquisa">Pesquisa Satisfação</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assunto</label>
+                    <input asp-for="Assunto" class="form-control" />
+                </div>
+                <div class="form-group" style="grid-column:span 2">
+                    <label class="form-label">Corpo da Mensagem *</label>
+                    <textarea asp-for="Corpo" class="form-control" rows="6" required placeholder="Olá {nome}.&#10;&#10;Sua sessão será {data} às {hora}."></textarea>
+                    <small style="color:var(--slate-500)">Placeholders: {nome}, {nome_completo}, {data}, {hora}</small>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer">
+                        <input asp-for="Automatico" type="checkbox" />
+                        <span class="form-label" style="margin:0">Envio automático</span>
+                    </label>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary">Salvar Modelo</button>
+                <a href="/WhatsApp/Modelos" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

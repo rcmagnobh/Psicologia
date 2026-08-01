@@ -1,0 +1,78 @@
+@model IEnumerable<UsuarioListDto>
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <form method="get" class="search-bar" style="margin:0">
+        <select name="perfil" class="form-control" onchange="this.form.submit()">
+            <option value="">Todos os perfis</option>
+            @{
+                var perfis = new[] { "Administrador", "Psicologo", "Secretaria", "Supervisor", "Recepcao" };
+                foreach (var p in perfis)
+                {
+                    <option value="@p" selected="@(ViewBag.Perfil?.ToString() == p)">@p</option>
+                }
+            }
+        </select>
+    </form>
+    <a href="/Usuarios/Criar" class="btn btn-primary">+ Novo Usuário</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Perfil</th>
+                            <th>CRP</th>
+                            <th>Telefone</th>
+                            <th>Último Acesso</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td><strong>@u.Nome</strong></td>
+                                <td>@u.Email</td>
+                                <td><span class="badge badge-info">@u.Perfil</span></td>
+                                <td>@(u.CRP ?? "—")</td>
+                                <td>@(u.Telefone ?? "—")</td>
+                                <td>@(u.UltimoAcesso?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                <td>
+                                    <span class="badge badge-@(u.Ativo ? "success" : "danger")">@(u.Ativo ? "Ativo" : "Inativo")</span>
+                                </td>
+                                <td>
+                                    <a href="/Usuarios/Editar/@u.Id" class="btn btn-sm btn-secondary">Editar</a>
+                                    @if (u.Ativo)
+                                    {
+                                        <form method="post" action="/Usuarios/Excluir/@u.Id" style="display:inline" onsubmit="return confirm('Desativar este usuário?')">
+                                            <button type="submit" class="btn btn-sm btn-danger">Desativar</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon">👤</div>
+                <h3>Nenhum usuário encontrado</h3>
+                <p>Cadastre usuários para gerenciar o acesso ao sistema</p>
+                <a href="/Usuarios/Criar" class="btn btn-primary" style="margin-top:1rem">+ Novo Usuário</a>
+            </div>
+        }
+    </div>
+</div>

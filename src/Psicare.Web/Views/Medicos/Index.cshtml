@@ -1,0 +1,61 @@
+@model IEnumerable<MedicoDto>
+@{
+    ViewData["Title"] = "Psicólogos";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <p style="color:var(--slate-500);margin:0">Profissionais com CRP cadastrado no sistema</p>
+    <a href="/Medicos/Criar" class="btn btn-primary">+ Novo Profissional</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>CRP</th>
+                            <th>Telefone</th>
+                            <th>Consultas (Mês)</th>
+                            <th>Total Consultas</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td><strong>@m.Nome</strong></td>
+                                <td>@m.Email</td>
+                                <td>@m.CRP</td>
+                                <td>@(m.Telefone ?? "—")</td>
+                                <td>@m.ConsultasMes</td>
+                                <td>@m.TotalConsultas</td>
+                                <td>
+                                    <span class="badge badge-@(m.Ativo ? "success" : "danger")">@(m.Ativo ? "Ativo" : "Inativo")</span>
+                                </td>
+                                <td>
+                                    <a href="/Medicos/Editar/@m.Id" class="btn btn-sm btn-secondary">Editar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon">🩺</div>
+                <h3>Nenhum profissional cadastrado</h3>
+                <p>Cadastre psicólogos para vincular às consultas</p>
+                <a href="/Medicos/Criar" class="btn btn-primary" style="margin-top:1rem">+ Novo Profissional</a>
+            </div>
+        }
+    </div>
+</div>

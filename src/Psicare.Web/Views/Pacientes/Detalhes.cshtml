@@ -1,0 +1,60 @@
+@model PacienteDto
+@{
+    ViewData["Title"] = "Detalhes do Paciente";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div>
+        <h2 style="font-size:1.5rem;font-weight:700">@Model.Nome</h2>
+        <p style="color:var(--slate-500);font-size:0.875rem">Cadastrado em @Model.DataCriacao.ToString("dd/MM/yyyy")</p>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+        <a href="/Pacientes/Editar/@Model.Id" class="btn btn-secondary">✏️ Editar</a>
+        <a href="/Prontuario?pacienteId=@Model.Id" class="btn btn-primary">📋 Prontuário</a>
+        <a href="/Agenda/Agendar" class="btn btn-primary">📅 Agendar</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Dados Pessoais</h3></div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.875rem">
+                <div><span style="color:var(--slate-500)">CPF:</span> <strong>@(Model.CPF ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">RG:</span> <strong>@(Model.RG ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">Sexo:</span> <strong>@Model.Sexo</strong></div>
+                <div><span style="color:var(--slate-500)">Idade:</span> <strong>@(Model.Idade?.ToString() ?? "—") anos</strong></div>
+                <div><span style="color:var(--slate-500)">Nascimento:</span> <strong>@(Model.DataNascimento?.ToString("dd/MM/yyyy") ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">Estado Civil:</span> <strong>@Model.EstadoCivil</strong></div>
+                <div><span style="color:var(--slate-500)">Profissão:</span> <strong>@(Model.Profissao ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">Escolaridade:</span> <strong>@(Model.Escolaridade ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">Convênio:</span> <strong>@(Model.Convenio ?? "Particular")</strong></div>
+                <div><span style="color:var(--slate-500)">Indicação:</span> <strong>@(Model.Indicacao ?? "—")</strong></div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>Contato</h3></div>
+        <div class="card-body">
+            <div style="display:grid;gap:0.75rem;font-size:0.875rem">
+                <div><span style="color:var(--slate-500)">Telefone:</span> <strong>@(Model.Telefone ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">WhatsApp:</span> <strong>@(Model.WhatsApp ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">E-mail:</span> <strong>@(Model.Email ?? "—")</strong></div>
+                <div><span style="color:var(--slate-500)">Endereço:</span> <strong>@($"{Model.Rua}, {Model.Numero} - {Model.Bairro}, {Model.Cidade}/{Model.Estado}")</strong></div>
+                <div><span style="color:var(--slate-500)">LGPD:</span> <span class="badge badge-@(Model.ConsentimentoLGPD ? "success" : "danger")">@(Model.ConsentimentoLGPD ? "Consentido" : "Pendente")</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Observacoes))
+{
+    <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><h3>Observações</h3></div>
+        <div class="card-body"><p style="font-size:0.875rem">@Model.Observacoes</p></div>
+    </div>
+}
+
+<form method="post" action="/Pacientes/Excluir/@Model.Id" style="margin-top:1.5rem" onsubmit="return confirm('Deseja realmente remover este paciente?')">
+    <button type="submit" class="btn btn-danger btn-sm">🗑️ Remover Paciente</button>
+</form>

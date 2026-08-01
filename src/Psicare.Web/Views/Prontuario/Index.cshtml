@@ -1,0 +1,86 @@
+@model IEnumerable<EvolucaoDto>
+@{
+    ViewData["Title"] = "Prontuário Eletrônico";
+    var pacientes = ViewBag.Pacientes as IEnumerable<PacienteDto>;
+    var pacienteSelecionado = ViewBag.PacienteSelecionado as PacienteDto;
+}
+
+<!-- Seletor de Paciente -->
+<div class="card" style="margin-bottom:1.5rem">
+    <div class="card-body" style="display:flex;align-items:center;gap:1rem">
+        <label class="form-label" style="margin:0;white-space:nowrap">Selecionar Paciente:</label>
+        <select class="form-control" style="max-width:400px" onchange="if(this.value) window.location='/Prontuario?pacienteId='+this.value">
+            <option value="">— Escolha um paciente —</option>
+            @if (pacientes != null)
+            {
+                @foreach (var p in pacientes)
+                {
+                    <option value="@p.Id" selected="@(pacienteSelecionado?.Id == p.Id)">@p.Nome</option>
+                }
+            }
+        </select>
+        @if (pacienteSelecionado != null)
+        {
+            <a href="/Prontuario/NovaEvolucao?pacienteId=@pacienteSelecionado.Id" class="btn btn-primary">+ Nova Evolução</a>
+        }
+    </div>
+</div>
+
+@if (pacienteSelecionado != null)
+{
+    <div style="margin-bottom:1.5rem">
+        <h3 style="font-size:1.1rem;font-weight:700">📋 Prontuário: @pacienteSelecionado.Nome</h3>
+        <p style="color:var(--slate-500);font-size:0.85rem">@Model.Count() evolução(ões) registrada(s)</p>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="timeline">
+            @foreach (var ev in Model)
+            {
+                <div class="timeline-item">
+                    <div class="timeline-date">@ev.Data.ToString("dd/MM/yyyy") às @ev.Hora — @ev.Tipo — @ev.PsicologoNome</div>
+                    @if (!string.IsNullOrEmpty(ev.Anotacoes))
+                    {
+                        <p style="font-size:0.875rem;margin-bottom:0.5rem"><strong>Anotações:</strong> @ev.Anotacoes</p>
+                    }
+                    @if (!string.IsNullOrEmpty(ev.HipoteseDiagnostica))
+                    {
+                        <p style="font-size:0.875rem;margin-bottom:0.5rem"><strong>Hipótese:</strong> @ev.HipoteseDiagnostica</p>
+                    }
+                    @if (!string.IsNullOrEmpty(ev.PlanoTerapeutico))
+                    {
+                        <p style="font-size:0.875rem;margin-bottom:0.5rem"><strong>Plano:</strong> @ev.PlanoTerapeutico</p>
+                    }
+                    @if (!string.IsNullOrEmpty(ev.ResumoIA))
+                    {
+                        <div class="alert alert-info" style="margin-top:0.5rem;font-size:0.8rem">
+                            <strong>🤖 Resumo IA:</strong> @ev.ResumoIA
+                        </div>
+                    }
+                    <div style="margin-top:0.75rem">
+                        <a href="/Prontuario/Detalhes/@ev.Id" class="btn btn-sm btn-secondary">Ver Completo</a>
+                        <span class="badge badge-gray">v@ev.Versao</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="icon">📋</div>
+            <h3>Nenhuma evolução registrada</h3>
+            <p>Registre a primeira evolução clínica deste paciente</p>
+            <a href="/Prontuario/NovaEvolucao?pacienteId=@pacienteSelecionado.Id" class="btn btn-primary" style="margin-top:1rem">+ Nova Evolução</a>
+        </div>
+    }
+}
+else
+{
+    <div class="empty-state">
+        <div class="icon">📋</div>
+        <h3>Selecione um paciente</h3>
+        <p>Escolha um paciente acima para visualizar o prontuário eletrônico</p>
+    </div>
+}

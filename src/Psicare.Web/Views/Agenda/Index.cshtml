@@ -1,0 +1,70 @@
+@model IEnumerable<ConsultaDto>
+@{
+    ViewData["Title"] = "Agenda";
+    var data = (DateTime)ViewBag.DataSelecionada;
+    var consultasPorDia = Model.GroupBy(c => c.DataHora.Date).OrderBy(g => g.Key);
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;gap:0.75rem">
+        <a href="/Agenda?data=@data.AddDays(-7).ToString("yyyy-MM-dd")" class="btn btn-sm btn-secondary">← Semana Anterior</a>
+        <span style="font-weight:600">Semana de @data.AddDays(-(int)data.DayOfWeek).ToString("dd/MM") a @data.AddDays(-(int)data.DayOfWeek + 6).ToString("dd/MM/yyyy")</span>
+        <a href="/Agenda?data=@data.AddDays(7).ToString("yyyy-MM-dd")" class="btn btn-sm btn-secondary">Próxima Semana →</a>
+    </div>
+    <a href="/Agenda/Agendar" class="btn btn-primary">+ Agendar Consulta</a>
+</div>
+
+<!-- Legenda de Cores -->
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;font-size:0.8rem">
+    <span><span style="display:inline-block;width:12px;height:12px;background:#14B8A6;border-radius:2px"></span> Presencial</span>
+    <span><span style="display:inline-block;width:12px;height:12px;background:#3B82F6;border-radius:2px"></span> Online</span>
+    <span><span style="display:inline-block;width:12px;height:12px;background:#7C3AED;border-radius:2px"></span> 1ª Consulta</span>
+    <span><span style="display:inline-block;width:12px;height:12px;background:#64748B;border-radius:2px"></span> Bloqueio</span>
+</div>
+
+@if (consultasPorDia.Any())
+{
+    @foreach (var dia in consultasPorDia)
+    {
+        <div class="agenda-day">
+            <div class="agenda-day-header">
+                <span>@dia.Key.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))</span>
+                <span class="badge badge-gray">@dia.Count() consulta(s)</span>
+            </div>
+            @foreach (var c in dia.OrderBy(x => x.DataHora))
+            {
+                <div class="agenda-item">
+                    <div class="agenda-time">@c.DataHora.ToString("HH:mm")</div>
+                    <div class="agenda-color" style="background:@(c.Cor ?? "#14B8A6")"></div>
+                    <div class="agenda-info">
+                        <div class="name">@c.PacienteNome</div>
+                        <div class="detail">@c.Tipo · @c.Categoria · @c.PsicologoNome @(c.ValorServico.HasValue ? $"· R$ {c.ValorServico:N2}" : "")</div>
+                    </div>
+                    <span class="badge badge-@(c.Status == "Confirmada" ? "success" : c.Status == "Cancelada" ? "danger" : c.Status == "Faltou" ? "danger" : "warning")">@c.Status</span>
+                    <div class="agenda-actions">
+                        @if (c.Status == "Agendada")
+                        {
+                            <form method="post" action="/Agenda/Confirmar/@c.Id" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-primary">✓ Confirmar</button>
+                            </form>
+                        }
+                        @if (c.Status != "Cancelada" && c.Status != "Realizada")
+                        {
+                            <form method="post" action="/Agenda/Cancelar/@c.Id" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancelar consulta?')">✕</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="empty-state">
+        <div class="icon">📅</div>
+        <h3>Nenhuma consulta nesta semana</h3>
+        <a href="/Agenda/Agendar" class="btn btn-primary" style="margin-top:1rem">+ Agendar Consulta</a>
+    </div>
+}

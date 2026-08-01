@@ -1,0 +1,6 @@
+@Psicare.API_HostAddress = http://localhost:5173
+
+GET {{Psicare.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

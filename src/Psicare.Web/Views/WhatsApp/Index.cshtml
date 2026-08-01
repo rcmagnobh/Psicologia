@@ -1,0 +1,96 @@
+@model WhatsAppDashboardDto
+@{
+    ViewData["Title"] = "WhatsApp";
+}
+
+<div class="stats-grid">
+    <div class="stat-card green">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value">@Model.TotalModelos</div>
+        <div class="stat-label">Modelos de Mensagem</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon">📤</div>
+        <div class="stat-value">@Model.MensagensEnviadas</div>
+        <div class="stat-label">Mensagens Enviadas</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">📱</div>
+        <div class="stat-value">@Model.MensagensHoje</div>
+        <div class="stat-label">Enviadas Hoje</div>
+    </div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <h3 style="font-size:1.1rem;font-weight:700;margin:0">💬 Central WhatsApp</h3>
+    <div style="display:flex;gap:0.5rem">
+        <a href="/WhatsApp/Enviar" class="btn btn-primary">📤 Enviar Mensagem</a>
+        <a href="/WhatsApp/Modelos" class="btn btn-secondary">📝 Modelos</a>
+        <a href="/WhatsApp/Historico" class="btn btn-secondary">📋 Histórico</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>📝 Modelos Disponíveis</h3></div>
+        <div class="card-body">
+            @if (Model.Modelos.Any())
+            {
+                @foreach (var m in Model.Modelos)
+                {
+                    <div style="padding:0.75rem 0;border-bottom:1px solid var(--slate-100)">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <strong>@m.Nome</strong>
+                            <span class="badge badge-@(m.Automatico ? "success" : "info")">@(m.Automatico ? "Automático" : "Manual")</span>
+                        </div>
+                        <small style="color:var(--slate-500)">@m.Tipo — @m.Assunto</small>
+                        <p style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--slate-600);white-space:pre-line">@(m.Corpo.Length > 120 ? m.Corpo.Substring(0, 120) + "..." : m.Corpo)</p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p style="color:var(--slate-400)">Nenhum modelo cadastrado</p>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>📋 Últimas Mensagens</h3></div>
+        <div class="card-body">
+            @if (Model.UltimasMensagens.Any())
+            {
+                @foreach (var msg in Model.UltimasMensagens)
+                {
+                    <div style="padding:0.75rem 0;border-bottom:1px solid var(--slate-100)">
+                        <div style="display:flex;justify-content:space-between">
+                            <strong>@msg.PacienteNome</strong>
+                            <span class="badge badge-@(msg.Status == "Enviada" ? "success" : "danger")">@msg.Status</span>
+                        </div>
+                        <small style="color:var(--slate-500)">@msg.Tipo — @msg.DataEnvio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                        <p style="margin:0.25rem 0 0;font-size:0.85rem;color:var(--slate-600)">@(msg.Conteudo.Length > 80 ? msg.Conteudo.Substring(0, 80) + "..." : msg.Conteudo)</p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p style="color:var(--slate-400)">Nenhuma mensagem enviada ainda</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+    <div class="card-header"><h3>ℹ️ Tipos de Mensagem Suportados</h3></div>
+    <div class="card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+            @foreach (var tipo in new[] { "Confirmação", "Lembrete", "Cobrança", "Recibo", "Aniversário", "Pesquisa Satisfação" })
+            {
+                <span class="badge badge-info">@tipo</span>
+            }
+        </div>
+        <p style="margin-top:1rem;color:var(--slate-500);font-size:0.9rem">
+            Use placeholders <code>{nome}</code>, <code>{data}</code> e <code>{hora}</code> nos modelos para personalização automática.
+        </p>
+    </div>
+</div>

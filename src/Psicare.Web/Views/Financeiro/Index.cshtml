@@ -1,0 +1,112 @@
+@model IEnumerable<PagamentoDto>
+@{
+    ViewData["Title"] = "Financeiro";
+    var resumo = ViewBag.Resumo as ResumoFinanceiroDto;
+    var despesas = ViewBag.Despesas as IEnumerable<DespesaDto>;
+}
+
+<!-- Resumo Financeiro -->
+<div class="stats-grid">
+    <div class="stat-card green">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">R$ @resumo?.TotalReceitas.ToString("N0")</div>
+        <div class="stat-label">Receitas do Mês</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon">📉</div>
+        <div class="stat-value">R$ @resumo?.TotalDespesas.ToString("N0")</div>
+        <div class="stat-label">Despesas do Mês</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon">💎</div>
+        <div class="stat-value">R$ @resumo?.Lucro.ToString("N0")</div>
+        <div class="stat-label">Lucro</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">R$ @resumo?.ValorPendente.ToString("N0")</div>
+        <div class="stat-label">Pendente (@resumo?.PagamentosPendentes itens)</div>
+    </div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <h3 style="font-size:1.1rem;font-weight:700">💰 Pagamentos</h3>
+    <div style="display:flex;gap:0.5rem">
+        <a href="/Financeiro/NovoPagamento" class="btn btn-primary">+ Novo Pagamento</a>
+        <a href="/Financeiro/Servicos" class="btn btn-secondary">⚙️ Serviços</a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:2rem">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <table>
+                <thead>
+                    <tr><th>Descrição</th><th>Paciente</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td><strong>@p.Descricao</strong></td>
+                            <td>@p.PacienteNome</td>
+                            <td>R$ @p.Valor.ToString("N2")</td>
+                            <td>@p.DataVencimento.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="badge badge-@(p.Status == "Pago" ? "success" : p.Status == "Atrasado" ? "danger" : "warning")">@p.Status</span>
+                            </td>
+                            <td>
+                                @if (p.Status != "Pago")
+                                {
+                                    <form method="post" action="/Financeiro/BaixarPagamento/@p.Id" style="display:inline-flex;gap:0.25rem;align-items:center">
+                                        <input type="hidden" name="ValorPago" value="@p.Valor" />
+                                        <input type="hidden" name="FormaPagamento" value="Pix" />
+                                        <button type="submit" class="btn btn-sm btn-primary">💳 Baixar</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span style="font-size:0.8rem;color:var(--success)">Pago em @p.DataPagamento?.ToString("dd/MM/yyyy")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state"><div class="icon">💰</div><h3>Nenhum pagamento registrado</h3></div>
+        }
+    </div>
+</div>
+
+<!-- Despesas -->
+<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">📉 Despesas</h3>
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (despesas != null && despesas.Any())
+        {
+            <table>
+                <thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach (var d in despesas)
+                    {
+                        <tr>
+                            <td>@d.Descricao</td>
+                            <td>@(d.Categoria ?? "—")</td>
+                            <td>R$ @d.Valor.ToString("N2")</td>
+                            <td>@d.DataVencimento.ToString("dd/MM/yyyy")</td>
+                            <td><span class="badge badge-@(d.Status == "Pago" ? "success" : "warning")">@d.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state" style="padding:2rem"><p style="color:var(--slate-400)">Nenhuma despesa registrada</p></div>
+        }
+    </div>
+</div>

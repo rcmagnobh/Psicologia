@@ -1,0 +1,11 @@
+C:\Psicologia\src\Psicare.Domain\bin\Debug\net10.0\Psicare.Domain.deps.json
+C:\Psicologia\src\Psicare.Domain\bin\Debug\net10.0\Psicare.Domain.dll
+C:\Psicologia\src\Psicare.Domain\bin\Debug\net10.0\Psicare.Domain.pdb
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.AssemblyInfoInputs.cache
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.AssemblyInfo.cs
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.csproj.CoreCompileInputs.cache
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.dll
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\refint\Psicare.Domain.dll
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\Psicare.Domain.pdb
+C:\Psicologia\src\Psicare.Domain\obj\Debug\net10.0\ref\Psicare.Domain.dll

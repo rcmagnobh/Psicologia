@@ -1,0 +1,52 @@
+@model IEnumerable<MensagemHistoricoDto>
+@{
+    ViewData["Title"] = "Histórico WhatsApp";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <a href="/WhatsApp" class="btn btn-secondary">← Voltar</a>
+    <a href="/WhatsApp/Enviar" class="btn btn-primary">📤 Enviar Mensagem</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Paciente</th>
+                            <th>Telefone</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Mensagem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>@m.DataEnvio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><strong>@m.PacienteNome</strong></td>
+                                <td>@m.Telefone</td>
+                                <td><span class="badge badge-info">@m.Tipo</span></td>
+                                <td><span class="badge badge-@(m.Status == "Enviada" ? "success" : "danger")">@m.Status</span></td>
+                                <td style="max-width:250px;font-size:0.85rem;white-space:pre-line">@(m.Conteudo.Length > 100 ? m.Conteudo.Substring(0, 100) + "..." : m.Conteudo)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon">📋</div>
+                <h3>Nenhuma mensagem no histórico</h3>
+                <a href="/WhatsApp/Enviar" class="btn btn-primary" style="margin-top:1rem">📤 Enviar Mensagem</a>
+            </div>
+        }
+    </div>
+</div>

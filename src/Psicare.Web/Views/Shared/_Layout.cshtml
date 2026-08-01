@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Psicare</title>
+    <partial name="_Assets" />
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">P</div>
+                <div>
+                    <h1>Psicare</h1>
+                    <small>Gestão Clínica</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">Principal</div>
+                <a asp-controller="Dashboard" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+
+                <div class="nav-section">Clínico</div>
+                <a asp-controller="Pacientes" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pacientes" ? "active" : "")">
+                    <span class="icon">👥</span> Pacientes
+                </a>
+                <a asp-controller="Prontuario" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Prontuario" ? "active" : "")">
+                    <span class="icon">📋</span> Prontuário
+                </a>
+                <a asp-controller="Agenda" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Agenda" ? "active" : "")">
+                    <span class="icon">📅</span> Agenda
+                </a>
+
+                <div class="nav-section">Gestão</div>
+                <a asp-controller="Financeiro" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Financeiro" ? "active" : "")">
+                    <span class="icon">💰</span> Financeiro
+                </a>
+                <a asp-controller="Medicos" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Medicos" ? "active" : "")">
+                    <span class="icon">🩺</span> Psicólogos
+                </a>
+                <a asp-controller="Usuarios" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Usuarios" ? "active" : "")">
+                    <span class="icon">👤</span> Usuários
+                </a>
+                <a asp-controller="WhatsApp" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "WhatsApp" ? "active" : "")">
+                    <span class="icon">💬</span> WhatsApp
+                </a>
+                <a asp-controller="Relatorios" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Relatorios" ? "active" : "")">
+                    <span class="icon">📄</span> Relatórios
+                </a>
+
+                <div class="nav-section">Em breve</div>
+                <a href="javascript:void(0)" class="nav-link nav-disabled">
+                    <span class="icon">🎥</span> Teleconsulta
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">@(ViewBag.UsuarioNome?.ToString()?.Substring(0, 1)?.ToUpper() ?? "U")</div>
+                    <div>
+                        <div class="name">@ViewBag.UsuarioNome</div>
+                        <div class="role">@ViewBag.ClinicaNome</div>
+                    </div>
+                </div>
+                <a asp-controller="Account" asp-action="Logout" class="nav-link" style="margin-top:0.5rem">
+                    <span class="icon">🚪</span> Sair
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <h2>@ViewData["Title"]</h2>
+                <div class="top-bar-date">@DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"))</div>
+            </div>
+            <div class="page-content">
+                @if (TempData["Sucesso"] != null)
+                {
+                    <div class="alert alert-success">✅ @TempData["Sucesso"]</div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

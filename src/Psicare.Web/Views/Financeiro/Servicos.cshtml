@@ -1,0 +1,59 @@
+@model IEnumerable<ServicoDto>
+@{
+    ViewData["Title"] = "Serviços";
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>⚙️ Serviços Cadastrados</h3></div>
+        <div class="card-body" style="padding:0">
+            @if (Model.Any())
+            {
+                <table>
+                    <thead><tr><th>Nome</th><th>Valor</th><th>Duração</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td><strong>@s.Nome</strong><br/><small style="color:var(--slate-400)">@s.Descricao</small></td>
+                                <td>R$ @s.Valor.ToString("N2")</td>
+                                <td>@s.DuracaoMinutos min</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>+ Novo Serviço</h3></div>
+        <div class="card-body">
+            <form method="post" action="/Financeiro/CriarServico">
+                <div class="form-group">
+                    <label class="form-label">Nome *</label>
+                    <input name="Nome" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <input name="Descricao" class="form-control" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Valor (R$) *</label>
+                        <input name="Valor" type="number" step="0.01" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duração (min)</label>
+                        <input name="DuracaoMinutos" type="number" class="form-control" value="50" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Criar Serviço</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div style="margin-top:1.5rem">
+    <a href="/Financeiro" class="btn btn-secondary">← Voltar ao Financeiro</a>
+</div>

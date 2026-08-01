@@ -1,0 +1,71 @@
+@model PagamentoCreateDto
+@{
+    ViewData["Title"] = "Novo Pagamento";
+    var pacientes = ViewBag.Pacientes as IEnumerable<PacienteDto>;
+    var servicos = ViewBag.Servicos as IEnumerable<ServicoDto>;
+}
+
+<div class="card" style="max-width:600px">
+    <div class="card-header"><h3>💰 Registrar Pagamento</h3></div>
+    <div class="card-body">
+        <form method="post">
+            <div class="form-group">
+                <label class="form-label">Paciente *</label>
+                <select asp-for="PacienteId" class="form-control" required>
+                    <option value="">— Selecione —</option>
+                    @if (pacientes != null)
+                    {
+                        @foreach (var p in pacientes)
+                        {
+                            <option value="@p.Id">@p.Nome</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Descrição *</label>
+                <input asp-for="Descricao" class="form-control" placeholder="Ex: Sessão Individual - Agosto" required />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Valor (R$) *</label>
+                    <input asp-for="Valor" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vencimento *</label>
+                    <input asp-for="DataVencimento" type="date" class="form-control" required />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Forma de Pagamento</label>
+                    <select asp-for="FormaPagamento" class="form-control">
+                        <option value="Pix">PIX</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="CartaoCredito">Cartão Crédito</option>
+                        <option value="CartaoDebito">Cartão Débito</option>
+                        <option value="Transferencia">Transferência</option>
+                        <option value="Boleto">Boleto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Serviço</label>
+                    <select asp-for="ServicoId" class="form-control">
+                        <option value="">— Nenhum —</option>
+                        @if (servicos != null)
+                        {
+                            @foreach (var s in servicos)
+                            {
+                                <option value="@s.Id">@s.Nome — R$ @s.Valor.ToString("N2")</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary">Registrar</button>
+                <a href="/Financeiro" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+@model EnviarMensagemDto
+@{
+    ViewData["Title"] = "Enviar WhatsApp";
+    var pacientes = ViewBag.Pacientes as IEnumerable<PacienteDto>;
+    var modelos = ViewBag.Modelos as IEnumerable<ModeloMensagemDto>;
+}
+
+<div class="card" style="max-width:700px">
+    <div class="card-header"><h3>📤 Enviar Mensagem WhatsApp</h3></div>
+    <div class="card-body">
+        <form method="post">
+            <div asp-validation-summary="All" class="alert alert-danger" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+            <div class="form-row">
+                <div class="form-group" style="grid-column:span 2">
+                    <label class="form-label">Paciente *</label>
+                    <select asp-for="PacienteId" class="form-control" required id="pacienteSelect">
+                        <option value="">Selecione o paciente...</option>
+                        @if (pacientes != null)
+                        {
+                            @foreach (var p in pacientes)
+                            {
+                                <option value="@p.Id">@p.Nome — @(p.WhatsApp ?? p.Telefone ?? "Sem telefone")</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column:span 2">
+                    <label class="form-label">Modelo (opcional)</label>
+                    <select asp-for="ModeloId" class="form-control" id="modeloSelect">
+                        <option value="">Mensagem personalizada...</option>
+                        @if (modelos != null)
+                        {
+                            @foreach (var m in modelos)
+                            {
+                                <option value="@m.Id">@m.Nome (@m.Tipo)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select asp-for="Tipo" class="form-control">
+                        <option value="Confirmacao">Confirmação</option>
+                        <option value="Lembrete">Lembrete</option>
+                        <option value="Cobranca">Cobrança</option>
+                        <option value="Recibo">Recibo</option>
+                        <option value="Aniversario">Aniversário</option>
+                        <option value="Pesquisa">Pesquisa Satisfação</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column:span 2">
+                    <label class="form-label">Conteúdo da Mensagem</label>
+                    <textarea asp-for="Conteudo" class="form-control" rows="6" id="conteudoMsg" placeholder="Deixe em branco para usar o modelo selecionado"></textarea>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary">📤 Enviar</button>
+                <a href="/WhatsApp" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('modeloSelect')?.addEventListener('change', async function() {
+    const modeloId = this.value;
+    const pacienteId = document.getElementById('pacienteSelect')?.value;
+    if (modeloId && pacienteId) {
+        const resp = await fetch(`/WhatsApp/Preview?modeloId=${modeloId}&pacienteId=${pacienteId}`);
+        if (resp.ok) {
+            document.getElementById('conteudoMsg').value = await resp.text();
+        }
+    }
+});
+document.getElementById('pacienteSelect')?.addEventListener('change', function() {
+    document.getElementById('modeloSelect')?.dispatchEvent(new Event('change'));
+});
+</script>
+}

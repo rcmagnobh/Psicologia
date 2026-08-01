@@ -1,0 +1,93 @@
+@model ConsultaCreateDto
+@{
+    ViewData["Title"] = "Agendar Consulta";
+    var pacientes = ViewBag.Pacientes as IEnumerable<PacienteDto>;
+    var psicologos = ViewBag.Psicologos as IEnumerable<dynamic>;
+    var servicos = ViewBag.Servicos as IEnumerable<ServicoDto>;
+}
+
+<div class="card" style="max-width:700px">
+    <div class="card-header"><h3>📅 Agendar Consulta</h3></div>
+    <div class="card-body">
+        <form method="post">
+            <div class="form-group">
+                <label class="form-label">Paciente *</label>
+                <select asp-for="PacienteId" class="form-control" required>
+                    <option value="">— Selecione —</option>
+                    @if (pacientes != null)
+                    {
+                        @foreach (var p in pacientes)
+                        {
+                            <option value="@p.Id">@p.Nome</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Psicólogo *</label>
+                    <select asp-for="PsicologoId" class="form-control" required>
+                        @if (psicologos != null)
+                        {
+                            @foreach (var ps in psicologos)
+                            {
+                                <option value="@ps.Id">@ps.Nome</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Serviço</label>
+                    <select asp-for="ServicoId" class="form-control">
+                        <option value="">— Nenhum —</option>
+                        @if (servicos != null)
+                        {
+                            @foreach (var s in servicos)
+                            {
+                                <option value="@s.Id">@s.Nome — R$ @s.Valor.ToString("N2")</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Data e Hora *</label>
+                    <input asp-for="DataHora" type="datetime-local" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duração (min)</label>
+                    <input asp-for="DuracaoMinutos" type="number" class="form-control" value="50" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select asp-for="Tipo" class="form-control">
+                        <option value="Presencial">Presencial</option>
+                        <option value="Online">Online</option>
+                        <option value="Telefone">Telefone</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria</label>
+                    <select asp-for="Categoria" class="form-control">
+                        <option value="Paciente">Paciente</option>
+                        <option value="Retorno">Retorno</option>
+                        <option value="PrimeiraConsulta">Primeira Consulta</option>
+                        <option value="Bloqueio">Bloqueio</option>
+                        <option value="Intervalo">Intervalo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Observações</label>
+                <textarea asp-for="Observacoes" class="form-control" rows="2"></textarea>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary">📅 Agendar</button>
+                <a href="/Agenda" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

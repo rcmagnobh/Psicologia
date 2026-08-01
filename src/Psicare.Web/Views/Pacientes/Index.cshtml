@@ -1,0 +1,62 @@
+@model IEnumerable<PacienteDto>
+@{
+    ViewData["Title"] = "Pacientes";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <form method="get" class="search-bar" style="margin:0">
+        <input type="text" name="busca" class="form-control" placeholder="Buscar por nome, CPF ou e-mail..." value="@ViewBag.Busca" />
+        <button type="submit" class="btn btn-secondary">🔍 Buscar</button>
+    </form>
+    <a href="/Pacientes/Criar" class="btn btn-primary">+ Novo Paciente</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Telefone</th>
+                            <th>Idade</th>
+                            <th>Convênio</th>
+                            <th>Cadastro</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td><strong>@p.Nome</strong></td>
+                                <td>@(p.CPF ?? "—")</td>
+                                <td>@(p.Telefone ?? p.WhatsApp ?? "—")</td>
+                                <td>@(p.Idade?.ToString() ?? "—")</td>
+                                <td>@(p.Convenio ?? "Particular")</td>
+                                <td>@p.DataCriacao.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <a href="/Pacientes/Detalhes/@p.Id" class="btn btn-sm btn-secondary">Ver</a>
+                                    <a href="/Pacientes/Editar/@p.Id" class="btn btn-sm btn-secondary">Editar</a>
+                                    <a href="/Prontuario?pacienteId=@p.Id" class="btn btn-sm btn-primary">Prontuário</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon">👥</div>
+                <h3>Nenhum paciente encontrado</h3>
+                <p>Cadastre seu primeiro paciente para começar</p>
+                <a href="/Pacientes/Criar" class="btn btn-primary" style="margin-top:1rem">+ Novo Paciente</a>
+            </div>
+        }
+    </div>
+</div>

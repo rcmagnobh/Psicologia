@@ -1,0 +1,188 @@
+@model RelatorioCompletoDto
+@{
+    ViewData["Title"] = "Relatórios";
+    var mes = (int)ViewBag.Mes;
+    var ano = (int)ViewBag.Ano;
+    var maxReceita = Model.Financeiro.ReceitaPorMes.Any() ? Model.Financeiro.ReceitaPorMes.Max(x => x.Valor) : 1;
+    var maxAtend = Model.Atendimentos.PorMes.Any() ? Model.Atendimentos.PorMes.Max(x => x.Valor) : 1;
+    if (maxReceita == 0) maxReceita = 1;
+    if (maxAtend == 0) maxAtend = 1;
+    var meses = new[] { "Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro" };
+}
+
+<form method="get" style="display:flex;gap:0.75rem;align-items:end;margin-bottom:1.5rem">
+    <div class="form-group" style="margin:0">
+        <label class="form-label">Mês</label>
+        <select name="mes" class="form-control">
+            @for (int i = 1; i <= 12; i++)
+            {
+                <option value="@i" selected="@(mes == i)">@meses[i - 1]</option>
+            }
+        </select>
+    </div>
+    <div class="form-group" style="margin:0">
+        <label class="form-label">Ano</label>
+        <select name="ano" class="form-control">
+            @for (int a = DateTime.Today.Year; a >= DateTime.Today.Year - 3; a--)
+            {
+                <option value="@a" selected="@(ano == a)">@a</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <div style="margin-left:auto;display:flex;gap:0.5rem">
+        <a href="/Relatorios/Exportar?tipo=financeiro&mes=@mes&ano=@ano" class="btn btn-secondary">📥 CSV Financeiro</a>
+        <a href="/Relatorios/Exportar?tipo=pacientes&mes=@mes&ano=@ano" class="btn btn-secondary">📥 CSV Pacientes</a>
+        <a href="/Relatorios/Exportar?tipo=atendimentos&mes=@mes&ano=@ano" class="btn btn-secondary">📥 CSV Atendimentos</a>
+    </div>
+</form>
+
+<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">💰 Financeiro — @meses[mes - 1]/@ano</h3>
+<div class="stats-grid">
+    <div class="stat-card green">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">R$ @Model.Financeiro.Receita.ToString("N0")</div>
+        <div class="stat-label">Receita</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon">📉</div>
+        <div class="stat-value">R$ @Model.Financeiro.Despesa.ToString("N0")</div>
+        <div class="stat-label">Despesa</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-icon">💎</div>
+        <div class="stat-value">R$ @Model.Financeiro.Lucro.ToString("N0")</div>
+        <div class="stat-label">Lucro</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">@Model.Financeiro.PagamentosPendentes</div>
+        <div class="stat-label">Pagamentos Pendentes</div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:2rem">
+    <div class="card-header"><h3>📈 Receita por Mês (6 meses)</h3></div>
+    <div class="card-body">
+        <div class="chart-bar-container">
+            @foreach (var item in Model.Financeiro.ReceitaPorMes)
+            {
+                var pct = maxReceita > 0 ? (item.Valor / maxReceita * 100) : 0;
+                <div class="chart-bar-item">
+                    <span class="chart-bar-label">@item.Label</span>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill green" style="width:@(pct)%">R$ @item.Valor.ToString("N0")</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">👥 Pacientes</h3>
+<div class="stats-grid" style="margin-bottom:2rem">
+    <div class="stat-card blue">
+        <div class="stat-value">@Model.Pacientes.Total</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-value">@Model.Pacientes.Novos</div>
+        <div class="stat-label">Novos no Mês</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-value">@Model.Pacientes.Ativos</div>
+        <div class="stat-label">Ativos (90 dias)</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-value">@Model.Pacientes.Inativos</div>
+        <div class="stat-label">Inativos</div>
+    </div>
+</div>
+
+<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">📅 Atendimentos</h3>
+<div class="stats-grid" style="margin-bottom:1.5rem">
+    <div class="stat-card teal">
+        <div class="stat-value">@Model.Atendimentos.Total</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-value">@Model.Atendimentos.Realizados</div>
+        <div class="stat-label">Realizados</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-value">@Model.Atendimentos.Cancelados</div>
+        <div class="stat-label">Cancelados</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-value">@Model.Atendimentos.Faltas</div>
+        <div class="stat-label">Faltas</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>📈 Atendimentos por Mês</h3></div>
+        <div class="card-body">
+            <div class="chart-bar-container">
+                @foreach (var item in Model.Atendimentos.PorMes)
+                {
+                    var pct = maxAtend > 0 ? (item.Valor / maxAtend * 100) : 0;
+                    <div class="chart-bar-item">
+                        <span class="chart-bar-label">@item.Label</span>
+                        <div class="chart-bar-track">
+                            <div class="chart-bar-fill teal" style="width:@(pct)%">@((int)item.Valor)</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>🕐 Horários Mais Ocupados</h3></div>
+        <div class="card-body">
+            @if (Model.Atendimentos.HorariosMaisOcupados.Any())
+            {
+                @foreach (var h in Model.Atendimentos.HorariosMaisOcupados)
+                {
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--slate-100)">
+                        <span>@h.Label</span>
+                        <strong>@((int)h.Valor) consultas</strong>
+                    </div>
+                }
+            }
+            else
+            {
+                <p style="color:var(--slate-400)">Sem dados</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+    <div class="card-header"><h3>🩺 Por Psicólogo</h3></div>
+    <div class="card-body" style="padding:0">
+        @if (Model.Atendimentos.PorPsicologo.Any())
+        {
+            <table>
+                <thead>
+                    <tr><th>Psicólogo</th><th>Atendimentos</th><th>Receita</th><th>Tempo Médio</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var ps in Model.Atendimentos.PorPsicologo)
+                    {
+                        <tr>
+                            <td><strong>@ps.Nome</strong></td>
+                            <td>@ps.Quantidade</td>
+                            <td>R$ @ps.Receita.ToString("N2")</td>
+                            <td>@ps.TempoMedioMinutos.ToString("N0") min</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state" style="padding:2rem"><p style="color:var(--slate-400)">Nenhum psicólogo com atendimentos no período</p></div>
+        }
+    </div>
+</div>

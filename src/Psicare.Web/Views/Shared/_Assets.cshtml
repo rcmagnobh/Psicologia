@@ -1,0 +1,6 @@
+@inject Psicare.Web.Services.IAssetContentService AssetContent
+<style>
+@Html.Raw(AssetContent.ObterCssPrincipal())
+</style>
+<link rel="stylesheet" href="@Url.Content("~/css/psicare.css")" asp-append-version="true" />
+<script src="@Url.Content("~/js/site.js")" asp-append-version="true" defer></script>

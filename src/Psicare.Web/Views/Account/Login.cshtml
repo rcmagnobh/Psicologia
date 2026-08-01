@@ -1,0 +1,101 @@
+@model LoginRequestDto
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Psicare</title>
+    <partial name="_Assets" />
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-left">
+            <div class="login-brand">
+                <div class="login-logo">P</div>
+                <h1>Psicare</h1>
+            </div>
+            <p>Gestão completa para clínicas de psicologia — prontuário, agenda, financeiro, WhatsApp e relatórios em um só lugar.</p>
+            <div class="login-features">
+                <div class="login-feature">
+                    <div class="login-feature-icon">📋</div>
+                    <span>Prontuário eletrônico com resumo por IA</span>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">📅</div>
+                    <span>Agenda semanal estilo calendário</span>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">💬</div>
+                    <span>WhatsApp com modelos automáticos</span>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">📄</div>
+                    <span>Relatórios financeiros e clínicos</span>
+                </div>
+                <div class="login-feature">
+                    <div class="login-feature-icon">🔒</div>
+                    <span>Conformidade com a LGPD</span>
+                </div>
+            </div>
+        </div>
+        <div class="login-right">
+            <div class="login-form">
+                <div class="login-form-header">
+                    <div class="login-logo-sm">P</div>
+                    <div>
+                        <h2>Bem-vindo</h2>
+                        <p class="subtitle">Acesse sua conta para continuar</p>
+                    </div>
+                </div>
+
+                @if (ViewBag.Erro != null)
+                {
+                    <div class="alert alert-danger">❌ @ViewBag.Erro</div>
+                }
+
+                <form method="post" asp-action="Login" asp-controller="Account" autocomplete="on">
+                    <div class="form-group">
+                        <label class="form-label" for="email">E-mail</label>
+                        <input type="email" id="email" name="Email" class="form-control"
+                               placeholder="seu@email.com"
+                               value="@(Model?.Email ?? "admin@psicare.com.br")"
+                               autocomplete="username" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="senha">Senha</label>
+                        <div class="password-field">
+                            <input type="password" id="senha" name="Senha" class="form-control"
+                                   placeholder="Digite sua senha"
+                                   autocomplete="current-password" required />
+                            <button type="button" class="password-toggle" id="toggleSenha" aria-label="Mostrar senha">👁</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block login-submit">
+                        Entrar no Sistema
+                    </button>
+                </form>
+
+                <div class="login-demo">
+                    <span class="login-demo-label">Conta demo</span>
+                    <code>admin@psicare.com.br</code>
+                    <span class="login-demo-sep">/</span>
+                    <code>admin123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('toggleSenha')?.addEventListener('click', function () {
+            const input = document.getElementById('senha');
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            this.textContent = show ? '🙈' : '👁';
+            this.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+        });
+    </script>
+</body>
+</html>

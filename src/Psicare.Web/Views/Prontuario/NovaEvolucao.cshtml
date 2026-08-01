@@ -1,0 +1,64 @@
+@model EvolucaoCreateDto
+@{
+    ViewData["Title"] = "Nova Evolução";
+    var paciente = ViewBag.Paciente as PacienteDto;
+}
+
+<div class="card" style="max-width:900px">
+    <div class="card-header">
+        <h3>📝 Nova Evolução — @paciente?.Nome</h3>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" asp-for="PacienteId" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Data</label>
+                    <input asp-for="Data" type="date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora</label>
+                    <input asp-for="Hora" type="time" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de Atendimento</label>
+                    <select asp-for="Tipo" class="form-control">
+                        <option value="Presencial">Presencial</option>
+                        <option value="Online">Online</option>
+                        <option value="Telefone">Telefone</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Anotações Clínicas</label>
+                <textarea asp-for="Anotacoes" class="form-control" rows="4" placeholder="Descreva o que foi abordado na sessão..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Hipótese Diagnóstica</label>
+                <input asp-for="HipoteseDiagnostica" class="form-control" placeholder="Ex: F41.1 - TAG" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Plano Terapêutico</label>
+                <textarea asp-for="PlanoTerapeutico" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Objetivos</label>
+                    <textarea asp-for="Objetivos" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Intervenções</label>
+                    <textarea asp-for="Intervencoes" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Observações</label>
+                <textarea asp-for="Observacoes" class="form-control" rows="2"></textarea>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                <button type="submit" class="btn btn-primary">💾 Salvar Evolução</button>
+                <a href="/Prontuario?pacienteId=@Model.PacienteId" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

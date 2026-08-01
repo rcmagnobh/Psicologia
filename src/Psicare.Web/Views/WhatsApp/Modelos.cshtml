@@ -1,0 +1,52 @@
+@model IEnumerable<ModeloMensagemDto>
+@{
+    ViewData["Title"] = "Modelos WhatsApp";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <a href="/WhatsApp" class="btn btn-secondary">← Voltar</a>
+    <a href="/WhatsApp/CriarModelo" class="btn btn-primary">+ Novo Modelo</a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0">
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Assunto</th>
+                            <th>Automático</th>
+                            <th>Prévia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td><strong>@m.Nome</strong></td>
+                                <td><span class="badge badge-info">@m.Tipo</span></td>
+                                <td>@m.Assunto</td>
+                                <td>
+                                    <span class="badge badge-@(m.Automatico ? "success" : "warning")">@(m.Automatico ? "Sim" : "Não")</span>
+                                </td>
+                                <td style="max-width:300px;font-size:0.85rem;white-space:pre-line;color:var(--slate-600)">@m.Corpo</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon">📝</div>
+                <h3>Nenhum modelo cadastrado</h3>
+                <a href="/WhatsApp/CriarModelo" class="btn btn-primary" style="margin-top:1rem">+ Novo Modelo</a>
+            </div>
+        }
+    </div>
+</div>

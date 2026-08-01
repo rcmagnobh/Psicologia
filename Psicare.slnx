@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Psicare.API/Psicare.API.csproj" />
+    <Project Path="src/Psicare.Application/Psicare.Application.csproj" />
+    <Project Path="src/Psicare.Domain/Psicare.Domain.csproj" />
+    <Project Path="src/Psicare.Infrastructure/Psicare.Infrastructure.csproj" />
+    <Project Path="src/Psicare.Web/Psicare.Web.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,62 @@
+@model EvolucaoDto
+@{
+    ViewData["Title"] = "Detalhes da Evolução";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div>
+        <h2 style="font-size:1.25rem;font-weight:700">Evolução — @Model.PacienteNome</h2>
+        <p style="color:var(--slate-500);font-size:0.85rem">@Model.Data.ToString("dd/MM/yyyy") às @Model.Hora | @Model.Tipo | @Model.PsicologoNome | v@Model.Versao</p>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+        <form method="post" action="/Prontuario/GerarResumoIA">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="pacienteId" value="@Model.PacienteId" />
+            <button type="submit" class="btn btn-primary">🤖 Gerar Resumo IA</button>
+        </form>
+        <a href="/Prontuario?pacienteId=@Model.PacienteId" class="btn btn-secondary">← Voltar</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>📝 Anotações Clínicas</h3></div>
+        <div class="card-body"><p style="font-size:0.875rem;white-space:pre-wrap">@(Model.Anotacoes ?? "—")</p></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>🔍 Hipótese Diagnóstica</h3></div>
+        <div class="card-body"><p style="font-size:0.875rem">@(Model.HipoteseDiagnostica ?? "—")</p></div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.5rem">
+    <div class="card">
+        <div class="card-header"><h3>🎯 Plano Terapêutico</h3></div>
+        <div class="card-body"><p style="font-size:0.875rem;white-space:pre-wrap">@(Model.PlanoTerapeutico ?? "—")</p></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>📌 Objetivos e Intervenções</h3></div>
+        <div class="card-body">
+            <p style="font-size:0.875rem"><strong>Objetivos:</strong> @(Model.Objetivos ?? "—")</p>
+            <p style="font-size:0.875rem;margin-top:0.5rem"><strong>Intervenções:</strong> @(Model.Intervencoes ?? "—")</p>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ResumoIA))
+{
+    <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><h3>🤖 Resumo Gerado por IA</h3></div>
+        <div class="card-body">
+            <div class="alert alert-info">@Model.ResumoIA</div>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.Observacoes))
+{
+    <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><h3>Observações</h3></div>
+        <div class="card-body"><p style="font-size:0.875rem">@Model.Observacoes</p></div>
+    </div>
+}
