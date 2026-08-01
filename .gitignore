@@ -1,0 +1,56 @@
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+**/bin/
+**/obj/
+
+# Visual Studio files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vcxproj.user
+
+# Rider
+*.sln.iml
+
+# NuGet
+*.nupkg
+packages/
+
+# DotNet
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Entity Framework / SQLite
+*.db
+*.sqlite
+*.db-shm
+*.db-wal
+psicare.db
+**/psicare.db
+
+# Logs and temp
+*.log
+*.tmp
+*.cache
+
+# Binary files
+*.dll
+*.exe
+*.pdb
+
+# Others
+bin/**
+obj/**
+
+# Optional: user can keep these files out of VCS
+*.env
+
+# End of file
